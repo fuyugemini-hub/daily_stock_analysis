@@ -328,10 +328,14 @@ async def get_analysis():
         recent_records = []
         for r in records:
             if r.created_at:
-                try:
-                    record_time = datetime.fromisoformat(r.created_at.replace('Z', '+00:00').replace('+00:00', ''))
-                except ValueError:
-                    record_time = datetime.strptime(r.created_at[:19], '%Y-%m-%d %H:%M:%S')
+                # Handle both datetime object and string
+                if isinstance(r.created_at, datetime):
+                    record_time = r.created_at
+                else:
+                    try:
+                        record_time = datetime.fromisoformat(str(r.created_at).replace('Z', '+00:00').replace('+00:00', ''))
+                    except ValueError:
+                        record_time = datetime.strptime(str(r.created_at)[:19], '%Y-%m-%d %H:%M:%S')
                 if record_time >= cutoff_time:
                     recent_records.append(r)
             else:
